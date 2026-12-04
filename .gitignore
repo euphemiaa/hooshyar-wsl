@@ -1,0 +1,6 @@
+.venv/
+data/*.json
+__pycache__/
+*.pyc
+*.wav
+*.mp3

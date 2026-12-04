@@ -1,0 +1,6 @@
+fastapi
+uvicorn[standard]
+SpeechRecognition
+edge-tts
+requests
+jdatetime

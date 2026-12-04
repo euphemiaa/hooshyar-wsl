@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>هوشیار</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<style>
+:root{
+  --bg:#070b14;
+  --card:rgba(148,163,184,.055);
+  --line:rgba(148,163,184,.16);
+  --tx:#e6edf7;
+  --tx2:#8fa0b8;
+  --acc:#22d3ee;
+  --acc2:#a78bfa;
+  --ok:#34d399;
+  --bad:#f87171;
+  --r:18px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:Vazirmatn,Tahoma,'Segoe UI',sans-serif;
+  font-size:14.5px;
+  color:var(--tx);
+  background:
+    radial-gradient(1100px 560px at 88% -10%, rgba(167,139,250,.13), transparent 60%),
+    radial-gradient(1000px 520px at 8% 112%, rgba(34,211,238,.10), transparent 60%),
+    var(--bg);
+}
+button{font-family:inherit}
+svg{display:block}
+
+/* ---------- topbar ---------- */
+.top{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px 22px;
+  border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:20;
+  background:rgba(7,11,20,.72);
+  backdrop-filter:blur(10px);
+}
+.brand{display:flex;align-items:center;gap:12px}
+.b-orb{
+  width:36px;height:36px;border-radius:50%;
+  background:radial-gradient(circle at 32% 30%, #67e8f9, #22d3ee 42%, #8b5cf6 100%);
+  box-shadow:0 0 22px rgba(34,211,238,.45);
+}
+.b-name{font-weight:800;font-size:17px;letter-spacing:.2px}
+.b-sub{font-size:11.5px;color:var(--tx2);margin-top:2px}
+.top-actions{display:flex;align-items:center;gap:10px}
+.pill{
+  display:inline-flex;align-items:center;gap:7px;
+  border:1px solid var(--line);border-radius:999px;
+  padding:6px 13px;font-size:12px;color:var(--tx2);
+  background:rgba(148,163,184,.05);
+  white-space:nowrap;
+}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);flex-shrink:0}
+.pill .dot.off{background:var(--bad);box-shadow:0 0 8px var(--bad)}
+.icon-btn{
+  width:38px;height:38px;border-radius:12px;cursor:pointer;
+  border:1px solid var(--line);background:rgba(148,163,184,.05);
+  color:var(--tx2);display:grid;place-items:center;transition:.2s;
+}
+.icon-btn:hover{color:var(--tx);border-color:rgba(34,211,238,.4)}
+
+/* ---------- layout ---------- */
+.wrap{
+  display:grid;grid-template-columns:1fr 430px;gap:18px;
+  max-width:1180px;margin:20px auto 10px;padding:0 18px;
+}
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--r);
+  padding:18px;
+  backdrop-filter:blur(8px);
+}
+.card h3{
+  margin:0 0 12px;font-size:13px;font-weight:700;color:var(--tx2);
+  display:flex;align-items:center;gap:8px;
+}
+.card h3 svg{color:var(--acc)}
+.side{display:flex;flex-direction:column;gap:18px}
+
+/* ---------- call panel ---------- */
+.call-panel{display:flex;flex-direction:column;height:calc(100vh - 92px);min-height:620px;padding-bottom:16px}
+.orb-zone{
+  position:relative;
+  display:flex;flex-direction:column;align-items:center;gap:16px;
+  padding:26px 0 8px;
+}
+.orb{
+  width:108px;height:108px;border-radius:50%;
+  background:radial-gradient(circle at 30% 30%, #67e8f9, #22d3ee 42%, #8b5cf6 100%);
+  box-shadow:0 0 55px rgba(34,211,238,.35);
+  transition:.5s;position:relative;z-index:2;
+  filter:saturate(.75);
+}
+[data-state="listening"] .orb{filter:saturate(1.1);box-shadow:0 0 70px rgba(34,211,238,.6);animation:breathe 2.4s ease-in-out infinite}
+[data-state="thinking"] .orb{filter:saturate(1.1) hue-rotate(30deg);box-shadow:0 0 70px rgba(167,139,250,.55);animation:breathe 1.2s ease-in-out infinite}
+[data-state="speaking"] .orb{filter:saturate(1.15);box-shadow:0 0 75px rgba(52,211,153,.45);animation:breathe 1.7s ease-in-out infinite}
+[data-state="connecting"] .orb{animation:breathe .9s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.orb::before,.orb::after{
+  content:'';position:absolute;inset:-14px;border-radius:50%;
+  border:1px solid rgba(34,211,238,.35);z-index:1;opacity:0;
+}
+[data-state="listening"] .orb::before,
+[data-state="connecting"] .orb::before{opacity:1;animation:ping 1.6s ease-out infinite}
+[data-state="listening"] .orb::after,
+[data-state="connecting"] .orb::after{opacity:1;animation:ping 1.6s .7s ease-out infinite}
+[data-state="speaking"] .orb::before{opacity:1;animation:ping 1.2s ease-out infinite}
+@keyframes ping{0%{transform:scale(.9);opacity:.7}100%{transform:scale(1.5);opacity:0}}
+.wave{display:flex;align-items:flex-end;gap:3px;height:46px;opacity:.25;transition:.3s}
+.wave i{width:4px;border-radius:3px;height:3px;background:linear-gradient(180deg,var(--acc2),var(--acc))}
+[data-state="listening"] .wave,[data-state="speaking"] .wave,[data-state="thinking"] .wave{opacity:1}
+.state-chip{
+  align-self:center;
+  border:1px solid var(--line);border-radius:999px;
+  padding:7px 18px;font-size:13px;color:var(--tx2);
+  background:rgba(148,163,184,.06);
+  min-width:190px;text-align:center;
+  font-variant-numeric:tabular-nums;
+}
+
+/* ---------- transcript ---------- */
+.transcript{
+  flex:1;overflow-y:auto;
+  display:flex;flex-direction:column;gap:12px;
+  padding:14px 6px 8px;margin-top:6px;
+  scrollbar-width:thin;scrollbar-color:rgba(148,163,184,.3) transparent;
+}
+.trans-hint{
+  text-align:center;color:var(--tx2);font-size:13px;
+  margin:auto 0;padding:20px 0;line-height:2;
+}
+.msg{display:flex;align-items:flex-end;gap:9px}
+.msg.user{justify-content:flex-end}
+.avatar{
+  width:30px;height:30px;border-radius:50%;flex-shrink:0;
+  display:grid;place-items:center;font-size:11px;font-weight:700;
+}
+.msg.ai .avatar{background:radial-gradient(circle at 32% 30%, #67e8f9, #22d3ee 45%, #8b5cf6 100%);color:#04202b}
+.msg.user .avatar{background:rgba(167,139,250,.22);border:1px solid rgba(167,139,250,.4);color:#c4b5fd}
+.bubble{
+  max-width:72%;padding:10px 14px;border-radius:16px;
+  font-size:14.5px;line-height:1.95;
+}
+.msg.ai .bubble{
+  background:rgba(34,211,238,.09);
+  border:1px solid rgba(34,211,238,.2);
+  border-start-start-radius:5px;
+}
+.msg.user .bubble{
+  background:rgba(167,139,250,.13);
+  border:1px solid rgba(167,139,250,.28);
+  border-start-end-radius:5px;
+}
+.bubble .txt.interim{color:var(--tx2)}
+.bubble .txt.interim::after{
+  content:'';display:inline-block;width:2px;height:14px;
+  background:var(--acc);margin-inline-start:3px;vertical-align:-2px;
+  animation:blink 1s steps(2) infinite;
+}
+@keyframes blink{50%{opacity:0}}
+.skill-chip{
+  display:inline-block;font-size:11px;color:var(--acc);
+  border:1px solid rgba(34,211,238,.35);border-radius:999px;
+  padding:2px 9px;margin-inline-end:7px;vertical-align:1px;
+  background:rgba(34,211,238,.08);
+}
+.tstamp{font-size:10.5px;color:var(--tx2);flex-shrink:0;padding-bottom:4px;font-variant-numeric:tabular-nums}
+
+/* ---------- summary ---------- */
+.summary{
+  border:1px solid rgba(52,211,153,.3);border-radius:14px;
+  background:rgba(52,211,153,.06);
+  padding:14px 16px;margin:4px 6px;
+}
+.s-title{font-weight:700;color:var(--ok);font-size:14px;margin-bottom:10px}
+.s-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}
+.s-item{display:flex;justify-content:space-between;gap:8px;font-size:12.5px}
+.s-k{color:var(--tx2)}
+.s-v{font-weight:700}
+.s-actions{margin-top:12px;display:flex;justify-content:flex-end}
+
+/* ---------- controls ---------- */
+.controls{display:flex;align-items:center;justify-content:center;gap:16px;padding-top:12px}
+.call-btn{
+  width:72px;height:72px;border-radius:50%;border:none;cursor:pointer;
+  display:grid;place-items:center;color:#04202b;transition:.3s;position:relative;
+}
+.call-btn.start{
+  background:linear-gradient(135deg,#34d399,#0ea5e9);
+  box-shadow:0 0 30px rgba(52,211,153,.45);
+}
+.call-btn.start::after{
+  content:'';position:absolute;inset:-9px;border-radius:50%;
+  border:1px solid rgba(52,211,153,.5);animation:ping 1.8s ease-out infinite;
+}
+.call-btn.end{background:linear-gradient(135deg,#f87171,#dc2626);box-shadow:0 0 30px rgba(248,113,113,.4);color:#2b0505}
+.round-btn{
+  width:50px;height:50px;border-radius:50%;cursor:pointer;
+  border:1px solid var(--line);background:rgba(148,163,184,.05);
+  color:var(--tx2);display:grid;place-items:center;transition:.25s;
+}
+.round-btn:hover{color:var(--tx);border-color:rgba(34,211,238,.45)}
+.round-btn.active{color:var(--acc);border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.08)}
+.hint{
+  text-align:center;font-size:12px;color:var(--tx2);
+  padding-top:12px;
+}
+kbd{
+  background:rgba(148,163,184,.12);border:1px solid var(--line);
+  border-radius:6px;padding:1px 7px;font-family:inherit;font-size:11px;color:var(--tx);
+}
+.mini-btn{
+  border:1px solid var(--line);border-radius:10px;cursor:pointer;
+  background:rgba(148,163,184,.06);color:var(--tx);
+  padding:7px 14px;font-size:12px;transition:.2s;
+}
+.mini-btn:hover{border-color:rgba(34,211,238,.5);color:var(--acc)}
+
+/* ---------- camera ---------- */
+.cam{
+  position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;
+  background:#0a1022;border:1px solid var(--line);
+  display:grid;place-items:center;
+}
+.cam::before{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(148,163,184,.04) 3px 4px);
+}
+.cam.live{border-color:rgba(52,211,153,.55)}
+.cam video,.cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam .sil{width:40%;opacity:.5;color:rgba(148,163,184,.5)}
+.facebox{
+  position:absolute;top:16%;left:27%;width:46%;aspect-ratio:3/4;
+  border:1.5px solid var(--ok);border-radius:14px;z-index:3;
+  box-shadow:0 0 18px rgba(52,211,153,.25);
+}
+.facebox .tag{
+  position:absolute;top:-22px;inset-inline-start:6px;
+  background:rgba(52,211,153,.18);border:1px solid rgba(52,211,153,.45);
+  color:var(--ok);font-size:11px;border-radius:8px;padding:2px 9px;white-space:nowrap;
+}
+.cam-status{
+  display:flex;align-items:center;gap:8px;
+  font-size:12px;color:var(--tx2);margin:12px 0 10px;line-height:1.9;
+}
+.cam-status .dot{width:8px;height:8px;border-radius:50%;background:var(--acc2);box-shadow:0 0 8px var(--acc2);flex-shrink:0}
+
+/* ---------- skills ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  border:1px solid var(--line);border-radius:999px;
+  padding:6px 13px;font-size:12.5px;color:var(--tx2);
+  background:rgba(148,163,184,.05);transition:.2s;cursor:default;
+}
+.chip:hover{color:var(--acc);border-color:rgba(34,211,238,.45)}
+
+/* ---------- stats ---------- */
+.stat{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+.stat-k{width:110px;font-size:12px;color:var(--tx2);flex-shrink:0}
+.track{flex:1;height:8px;border-radius:6px;background:rgba(148,163,184,.12);overflow:hidden}
+.track i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .5s}
+.stat-v{width:56px;font-size:11.5px;color:var(--tx);text-align:left;font-variant-numeric:tabular-nums;direction:ltr}
+.stat-total{
+  border-top:1px dashed var(--line);padding-top:11px;margin-top:3px;
+  font-size:12.5px;color:var(--tx2);
+}
+.stat-total b{color:var(--acc);font-size:14px}
+
+/* ---------- settings ---------- */
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
+.set-k{font-size:12.5px;color:var(--tx2)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{
+  border:1px solid var(--line);border-radius:9px;cursor:pointer;
+  background:transparent;color:var(--tx2);
+  padding:5px 11px;font-size:11.5px;transition:.2s;
+}
+.seg button.on{color:#04202b;background:var(--acc);border-color:var(--acc);font-weight:700}
+.seg button:not(.on):hover{color:var(--tx)}
+
+/* ---------- footer / toast ---------- */
+.foot{
+  text-align:center;font-size:12px;color:var(--tx2);
+  max-width:760px;margin:8px auto 26px;padding:0 18px;line-height:1.9;
+}
+.toast{
+  position:fixed;bottom:26px;right:50%;transform:translateX(50%) translateY(12px);
+  background:#111a2e;border:1px solid rgba(34,211,238,.4);color:var(--tx);
+  border-radius:12px;padding:10px 18px;font-size:13px;
+  opacity:0;pointer-events:none;transition:.3s;z-index:50;
+  box-shadow:0 8px 30px rgba(0,0,0,.5);
+}
+.toast.show{opacity:1;transform:translateX(50%) translateY(0)}
+
+@media (max-width:1020px){
+  .wrap{grid-template-columns:1fr}
+  .call-panel{height:auto;min-height:540px}
+  .transcript{max-height:430px}
+  .top{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="b-orb"></div>
+    <div>
+      <div class="b-name">هوشیار</div>
+      <div class="b-sub">دستیار صوتی–بصری · WSL</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span class="pill"><span class="dot" id="connDot"></span><span id="connTxt">در حال اتصال…</span></span>
+    <span class="pill"><span id="brainBadge">مغز ابری · GLM-4.5-flash</span></span>
+    <button class="icon-btn" id="gearBtn" title="تنظیمات">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ================= پنل تماس ================= -->
+  <section class="card call-panel">
+    <div class="orb-zone" id="orbZone" data-state="idle">
+      <div class="orb"></div>
+      <div class="wave" id="wave"></div>
+    </div>
+    <div class="state-chip" id="stateChip">آماده — دکمهٔ سبز یا Enter</div>
+
+    <div class="transcript" id="transcript">
+      <div class="trans-hint">با دکمهٔ سبز یا Enter تماس را شروع کن؛ مکالمه همین‌جا می‌آید</div>
+    </div>
+
+    <div class="summary" id="summary" hidden>
+      <div class="s-title">تماس پایان یافت</div>
+      <div class="s-grid">
+        <div class="s-item"><span class="s-k">مدت تماس</span><span class="s-v" id="sumDur">—</span></div>
+        <div class="s-item"><span class="s-k">پیام‌ها</span><span class="s-v" id="sumMsg">—</span></div>
+        <div class="s-item"><span class="s-k">میانگین تا اولین صدا</span><span class="s-v" id="sumLat">—</span></div>
+        <div class="s-item"><span class="s-k">مهارت‌ها</span><span class="s-v" id="sumSkills">—</span></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="round-btn" id="muteBtn" title="بی‌صدا / وصل">
+        <svg id="micOn" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        <svg id="micOff" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:none"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+      </button>
+
+      <button class="call-btn start" id="callBtn" title="تماس / قطع">
+        <svg id="icoStart" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <svg id="icoEnd" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;transform:rotate(135deg)"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      </button>
+
+      <button class="round-btn" id="micBtn" title="آزمایش میکروفون مرورگر (اختیاری)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </button>
+    </div>
+    <div class="hint">در نسخهٔ واقعی: <kbd>Enter</kbd> برداشتن گوشی · <kbd>Esc</kbd> قطع · گفتن «خداحافظ» پایان تماس</div>
+  </section>
+
+  <!-- ================= ستون کنار ================= -->
+  <aside class="side">
+
+    <div class="card">
+      <h3>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        دوربین · مایل ۲
+      </h3>
+      <div class="cam" id="cam">
+        <svg class="sil" id="sil" viewBox="0 0 100 100" fill="currentColor"><circle cx="50" cy="34" r="16"/><path d="M20 88c0-18 13-29 30-29s30 11 30 29z"/></svg>
+        <img id="camImg" alt="" hidden>
+        <video id="camVideo" autoplay playsinline muted hidden></video>
+        <div class="facebox" id="facebox"><span class="tag" id="faceLabel">مالک · ۹۴٪</span></div>
+      </div>
+      <div class="cam-status"><span class="dot"></span><span id="camStatus">RTSP آماده اتصال — پیش‌نمایش زنده در مایل ۲ وصل می‌شود</span></div>
+      <button class="mini-btn" id="camBtn">پیش‌نمایش وب‌کم مرورگر (اختیاری)</button>
+    </div>
+
+    <div class="card">
+      <h3>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        مهارت‌ها
+      </h3>
+      <div class="chips">
+        <span class="chip">ساعت</span>
+        <span class="chip">تاریخ شمسی</span>
+        <span class="chip">یادداشت</span>
+        <span class="chip">یادآور</span>
+        <span class="chip">وضعیت سیستم</span>
+        <span class="chip">تاس و سکه</span>
+        <span class="chip">گفتگوی آزاد</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        کارایی (زنده)
+      </h3>
+      <div class="stat"><span class="stat-k">گفتار به متن</span><div class="track"><i id="barStt" style="width:41%"></i></div><span class="stat-v" id="valStt">—</span></div>
+      <div class="stat"><span class="stat-k">اولین توکن مغز</span><div class="track"><i id="barLlm" style="width:25%"></i></div><span class="stat-v" id="valLlm">—</span></div>
+      <div class="stat"><span class="stat-k">اولین صدا TTS</span><div class="track"><i id="barTts" style="width:30%"></i></div><span class="stat-v" id="valTts">—</span></div>
+      <div class="stat-total">مجموع تا اولین صدا ≈ <b id="statTotal">—</b></div>
+    </div>
+
+    <div class="card" id="settingsCard">
+      <h3>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        تنظیمات
+      </h3>
+      <div class="set-row"><span class="set-k">مغز</span>
+        <div class="seg" data-set="brain"><button class="on" data-val="cloud">ابری GLM</button><button data-val="offline">آفلاین Ollama</button></div>
+      </div>
+      <div class="set-row"><span class="set-k">زبان ورودی</span>
+        <div class="seg" data-set="lang"><button class="on">فارسی</button><button>انگلیسی</button><button>دوزبانه</button></div>
+      </div>
+      <div class="set-row"><span class="set-k">صدا</span>
+        <div class="seg" data-set="voice"><button class="on">دلاوه (زن)</button><button>فرید (مرد)</button></div>
+      </div>
+      <div class="set-row"><span class="set-k">میکروفون</span>
+        <div class="seg" data-set="mic"><button class="on">PulseAudio · WSLg</button></div>
+      </div>
+    </div>
+
+  </aside>
+</main>
+
+<footer class="foot">
+  معماری: مغز پایتونی در WSL (ضبط PulseAudio، گفتار‌به‌متن، GLM، edge-tts) + همین صفحه در مرورگر ویندوز از طریق WebSocket.
+  دوربین شبکه در مایل ۲ همین کارت را زنده می‌کند.
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const orbZone=$('#orbZone'), stateChip=$('#stateChip'), wave=$('#wave'),
+      transcript=$('#transcript'), callBtn=$('#callBtn'), summary=$('#summary'),
+      toastEl=$('#toast'), brainBadge=$('#brainBadge'),
+      connDot=$('#connDot'), connTxt=$('#connTxt');
+const fa = n => Number(n).toLocaleString('fa-IR');
+const faDec = n => Number(n).toLocaleString('fa-IR',{maximumFractionDigits:1});
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+
+const STATES={idle:'آماده — دکمهٔ سبز یا Enter',connecting:'در حال اتصال…',listening:'در حال شنیدن…',
+  thinking:'در حال فکر کردن…',speaking:'در حال صحبت…',ended:'تماس پایان یافت'};
+let inCall=false;
+let curAi=null, pendingSkill=null;
+
+function setState(s){
+  orbZone.dataset.state=s;
+  stateChip.textContent=STATES[s]||s;
+  const active = s==='connecting'||s==='listening'||s==='thinking'||s==='speaking';
+  $('#icoStart').style.display = active?'none':'block';
+  $('#icoEnd').style.display   = active?'block':'none';
+  callBtn.classList.toggle('start',!active);
+  callBtn.classList.toggle('end',active);
+  curAi=null; pendingSkill=null;
+}
+
+/* ---------- toast ---------- */
+let toastT=null;
+function toast(t){
+  toastEl.textContent=t; toastEl.classList.add('show');
+  clearTimeout(toastT); toastT=setTimeout(()=>toastEl.classList.remove('show'),2600);
+}
+
+/* ---------- موج صوتی ---------- */
+for(let i=0;i<26;i++) wave.appendChild(document.createElement('i'));
+const bars=[...wave.children], hs=bars.map(()=>3);
+let liveLevel=null, liveAt=0;
+function frame(t){
+  const mode=orbZone.dataset.state;
+  const fresh = liveAt && (performance.now()-liveAt<250);
+  for(let i=0;i<bars.length;i++){
+    let target=3;
+    if(mode==='listening') target = fresh ? Math.max(3,liveLevel/255*44*(0.6+Math.random()*0.5)) : 4+Math.random()*Math.random()*38;
+    else if(mode==='speaking') target = 6+20*Math.abs(Math.sin(t/180+i*0.55))+Math.random()*6;
+    else if(mode==='thinking') target = 3+6*Math.abs(Math.sin(t/300+i));
+    hs[i]+=(target-hs[i])*0.3;
+    bars[i].style.height=Math.max(2,hs[i])+'px';
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- گفتگو ---------- */
+function scrollBottom(){ transcript.scrollTop=transcript.scrollHeight; }
+function nowStr(){
+  try{return new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});}catch(e){return '';}
+}
+function addMsg(side){
+  const row=document.createElement('div');
+  row.className='msg '+side;
+  const av=document.createElement('div'); av.className='avatar';
+  av.textContent = side==='ai' ? 'ه' : 'تو';
+  const bub=document.createElement('div'); bub.className='bubble';
+  const txt=document.createElement('span'); txt.className='txt';
+  bub.appendChild(txt);
+  const ts=document.createElement('span'); ts.className='tstamp'; ts.textContent=nowStr();
+  row.appendChild(av); row.appendChild(bub); row.appendChild(ts);
+  transcript.appendChild(row); scrollBottom();
+  return {row,bub,txt,ts};
+}
+async function typeInto(el,text,ms){
+  for(const ch of text){ el.textContent+=ch; scrollBottom(); await sleep(ms); }
+}
+async function onUser(text){
+  const m=addMsg('user');
+  m.txt.classList.add('interim');
+  await typeInto(m.txt,text,14);
+  m.txt.classList.remove('interim');
+  m.ts.textContent=nowStr();
+}
+function onDelta(chunk){
+  if(!curAi){
+    curAi=addMsg('ai');
+    if(pendingSkill){
+      const chip=document.createElement('span');
+      chip.className='skill-chip'; chip.textContent='مهارت: '+pendingSkill;
+      curAi.bub.insertBefore(chip,curAi.txt);
+      pendingSkill=null;
+    }
+  }
+  curAi.txt.textContent+=chunk;
+  scrollBottom();
+}
+
+/* ---------- پنل کارایی ---------- */
+function setPanel(stt,llm,tts){
+  const put=(id,v)=>{
+    $('#bar'+id).style.width=Math.min(100,(v||0)/16)+'%';
+    $('#val'+id).textContent=(v||0)?fa(Math.round(v))+'ms':'—';
+  };
+  put('Stt',stt); put('Llm',llm); put('Tts',tts);
+  const total=(stt||0)+(llm||0)+(tts||0);
+  $('#statTotal').textContent= total? faDec(total/1000)+' ثانیه' : '—';
+}
+
+/* ---------- خلاصهٔ تماس ---------- */
+function showSummary(d){
+  const mm=Math.floor((d.dur||0)/60), ss=(d.dur||0)%60;
+  $('#sumDur').textContent=fa(mm)+':'+fa(ss).padStart(2,'۰');
+  $('#sumMsg').textContent=fa(d.msgs||0)+' پیام';
+  $('#sumLat').textContent=(d.avg!=null)?faDec(d.avg)+' ثانیه':'—';
+  $('#sumSkills').textContent=(d.skills&&d.skills.length)?d.skills.join('، '):'—';
+  summary.hidden=false; scrollBottom();
+}
+
+/* ---------- WebSocket ---------- */
+let ws=null, wsAlive=false;
+function connect(){
+  ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
+  ws.onopen=()=>{ wsAlive=true; connDot.classList.remove('off'); connTxt.textContent='متصل'; };
+  ws.onclose=()=>{ wsAlive=false; connDot.classList.add('off'); connTxt.textContent='قطع — تلاش دوباره…';
+    if(inCall){ inCall=false; setState('idle'); toast('اتصال با سرور قطع شد'); }
+    setTimeout(connect,2000); };
+  ws.onmessage=e=>{
+    let msg; try{ msg=JSON.parse(e.data); }catch(err){ return; }
+    const {ev,data}=msg;
+    if(ev==='call_started'){
+      inCall=true; summary.hidden=true;
+      transcript.innerHTML=''; setState('connecting');
+    }
+    else if(ev==='state') setState(data);
+    else if(ev==='level'){ liveLevel=data; liveAt=performance.now(); }
+    else if(ev==='user') onUser(data);
+    else if(ev==='skill') pendingSkill=data;
+    else if(ev==='delta') onDelta(data);
+    else if(ev==='latency') setPanel(data.stt,data.llm,data.tts);
+    else if(ev==='toast') toast(data);
+    else if(ev==='call_ended'){
+      inCall=false; setState('ended');
+      setTimeout(()=>{ showSummary(data); },450);
+      setTimeout(()=>{ if(!inCall) setState('idle'); },2600);
+    }
+  };
+}
+connect();
+
+function send(obj){
+  if(ws&&wsAlive){ try{ ws.send(JSON.stringify(obj)); }catch(e){} }
+}
+
+/* ---------- کنترل‌ها ---------- */
+callBtn.addEventListener('click',()=>{
+  callBtn.blur();
+  if(inCall) send({cmd:'stop'}); else send({cmd:'start'});
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){ e.preventDefault(); if(inCall) send({cmd:'stop'}); else send({cmd:'start'}); }
+  else if(e.key==='Escape'&&inCall){ send({cmd:'stop'}); }
+});
+$('#muteBtn').addEventListener('click',()=>{
+  const off=$('#micOff').style.display==='none';
+  $('#micOff').style.display=off?'block':'none';
+  $('#micOn').style.display=off?'none':'block';
+  $('#muteBtn').classList.toggle('active',off);
+  send({cmd:'mute',val:off});
+  toast(off?'میکروفون بی‌صدا شد':'میکروفون وصل شد');
+});
+
+/* ---------- آزمایش میکروفون مرورگر (اختیاری) ---------- */
+$('#micBtn').addEventListener('click',async()=>{
+  if(micActive){
+    micActive=false;
+    $('#micBtn').classList.remove('active');
+    toast('آزمایش میکروفون متوقف شد');
+    return;
+  }
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const src=ctx.createMediaStreamSource(stream);
+    analyser=ctx.createAnalyser(); analyser.fftSize=128;
+    freqData=new Uint8Array(analyser.frequencyBinCount);
+    src.connect(analyser);
+    micActive=true; $('#micBtn').classList.add('active');
+    toast('میکروفون مرورگر وصل شد — نوارها زنده‌اند');
+  }catch(err){
+    toast('مرورگر اجازه نداد — میکروفون اصلی سمت پایتون خوانده می‌شود');
+  }
+});
+let micActive=false, analyser=null, freqData=null;
+
+/* ---------- دوربین ---------- */
+// اگر سرور استریم دوربین داشت (مایل ۲) خودکار نمایش داده می‌شود
+(function tryCam(){
+  const probe=new Image();
+  probe.onload=()=>{
+    $('#camImg').src=probe.src; $('#camImg').hidden=false;
+    $('#sil').style.display='none';
+    $('#cam').classList.add('live');
+    $('#camStatus').textContent='پیش‌نمایش زنده از دوربین (مایل ۲)';
+    $('#faceLabel').textContent='تشخیص چهره فعال می‌شود';
+  };
+  probe.onerror=()=>{ /* هنوز دوربینی وصل نیست — جای نگه‌دار می‌ماند */ };
+  setTimeout(()=>{ probe.src='/cam.mjpeg?'+Date.now(); },600);
+})();
+
+$('#camBtn').addEventListener('click',async()=>{
+  const v=$('#camVideo'), cam=$('#cam'), btn=$('#camBtn');
+  if(!v.hidden){
+    if(v.srcObject) v.srcObject.getTracks().forEach(t=>t.stop());
+    v.hidden=true; $('#sil').style.display='block';
+    cam.classList.remove('live');
+    btn.textContent='پیش‌نمایش وب‌کم مرورگر (اختیاری)';
+    return;
+  }
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({video:true});
+    v.srcObject=stream; v.hidden=false; $('#sil').style.display='none';
+    cam.classList.add('live');
+    btn.textContent='قطع پیش‌نمایش';
+    $('#faceLabel').textContent='تشخیص چهره: مایل ۲ (شبیه‌سازی)';
+    toast('تصویر زنده وصل شد — در مایل ۲ از دوربین شبکه می‌آید');
+  }catch(err){
+    toast('مرورگر اجازهٔ دوربین نداد — مشکلی نیست، فقط نمایشی است');
+  }
+});
+
+/* ---------- تنظیمات ---------- */
+document.querySelectorAll('.seg').forEach(seg=>{
+  seg.addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    [...seg.querySelectorAll('button')].forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    const val=b.dataset.val||b.textContent.trim();
+    if(seg.dataset.set==='brain'){
+      brainBadge.textContent = b.dataset.val==='cloud' ? 'مغز ابری · GLM-4.5-flash' : 'مغز آفلاین · Ollama';
+    }
+    send({cmd:'settings',key:seg.dataset.set,val});
+  });
+});
+$('#gearBtn').addEventListener('click',()=>{
+  $('#settingsCard').scrollIntoView({behavior:'smooth',block:'center'});
+});
+</script>
+</body>
+</html>
