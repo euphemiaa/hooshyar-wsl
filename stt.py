@@ -6,12 +6,13 @@ import config as C
 _rec = sr.Recognizer()
 
 
-def recognize(pcm: bytes):
-    """خروجی: (متن، زبان). اگر چیزی شنیده نشد: ("", None)."""
+def recognize(pcm: bytes, langs=None):
+    """خروجی: (متن، زبان). اگر چیزی شنیده نشد: ("", None).
+    langs: ترتیب امتحان زبان‌ها (از تنظیمات UI)."""
     if not pcm:
         return "", None
     audio = sr.AudioData(pcm, C.MIC_RATE, 2)
-    for lang in C.STT_LANGS:
+    for lang in (langs or C.STT_LANGS):
         try:
             text = _rec.recognize_google(audio, language=lang)
         except sr.UnknownValueError:

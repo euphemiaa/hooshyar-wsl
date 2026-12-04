@@ -243,6 +243,8 @@ kbd{
   border:1.5px solid var(--ok);border-radius:14px;z-index:3;
   box-shadow:0 0 18px rgba(52,211,153,.25);
 }
+.facebox.stranger{border-color:#fb923c;box-shadow:0 0 18px rgba(251,146,60,.28)}
+.facebox.stranger .tag{background:rgba(251,146,60,.16);border-color:rgba(251,146,60,.5);color:#fdba74}
 .facebox .tag{
   position:absolute;top:-22px;inset-inline-start:6px;
   background:rgba(52,211,153,.18);border:1px solid rgba(52,211,153,.45);
@@ -376,7 +378,7 @@ kbd{
     <div class="card">
       <h3>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-        دوربین · مایل ۲
+        <span id="camTitle">دوربین شبکه</span>
       </h3>
       <div class="cam" id="cam">
         <svg class="sil" id="sil" viewBox="0 0 100 100" fill="currentColor"><circle cx="50" cy="34" r="16"/><path d="M20 88c0-18 13-29 30-29s30 11 30 29z"/></svg>
@@ -384,7 +386,8 @@ kbd{
         <video id="camVideo" autoplay playsinline muted hidden></video>
         <div class="facebox" id="facebox"><span class="tag" id="faceLabel">مالک · ۹۴٪</span></div>
       </div>
-      <div class="cam-status"><span class="dot"></span><span id="camStatus">RTSP آماده اتصال — پیش‌نمایش زنده در مایل ۲ وصل می‌شود</span></div>
+      <div class="cam-status"><span class="dot"></span><span id="camStatus">RTSP آماده اتصال — در config.py پسورد دوربین را بگذار و CAM_ENABLED را True کن</span></div>
+      <button class="mini-btn" id="enrollBtn" hidden>ثبت چهرهٔ من (مالک)</button>
       <button class="mini-btn" id="camBtn">پیش‌نمایش وب‌کم مرورگر (اختیاری)</button>
     </div>
 
@@ -438,8 +441,7 @@ kbd{
 </main>
 
 <footer class="foot">
-  معماری: مغز پایتونی در WSL (ضبط PulseAudio، گفتار‌به‌متن، GLM، edge-tts) + همین صفحه در مرورگر ویندوز از طریق WebSocket.
-  دوربین شبکه در مایل ۲ همین کارت را زنده می‌کند.
+  معماری: مغز پایتونی در WSL (ضبط PulseAudio، گفتار‌به‌متن، GLM، edge-tts، دوربین RTSP با تشخیص و شناسایی چهره) + همین صفحه در مرورگر ویندوز از طریق WebSocket.
 </footer>
 
 <div class="toast" id="toast"></div>
@@ -580,6 +582,7 @@ function connect(){
     else if(ev==='user') onUser(data);
     else if(ev==='skill') pendingSkill=data;
     else if(ev==='delta') onDelta(data);
+    else if(ev==='face') showFace(data);
     else if(ev==='latency') setPanel(data.stt,data.llm,data.tts);
     else if(ev==='toast') toast(data);
     else if(ev==='call_ended'){
@@ -637,19 +640,40 @@ $('#micBtn').addEventListener('click',async()=>{
 let micActive=false, analyser=null, freqData=null;
 
 /* ---------- دوربین ---------- */
-// اگر سرور استریم دوربین داشت (مایل ۲) خودکار نمایش داده می‌شود
+let liveCam=false;
+function showFace(d){
+  // فقط وقتی استریم سرور (camImg) جلوی چشم است؛ نه در حالت وب‌کم مرورگر
+  if(!liveCam || $('#camImg').hidden) return;
+  const box=$('#facebox');
+  if(!d){ box.hidden=true; return; }
+  box.hidden=false;
+  box.style.left=d.x+'%'; box.style.top=d.y+'%';
+  box.style.width=d.w+'%'; box.style.height=d.h+'%';
+  box.classList.toggle('stranger', d.label==='غریبه');
+  $('#faceLabel').textContent = d.label ? (d.label + (d.conf?(' · '+fa(d.conf)+'٪'):'')) : 'چهره';
+}
+// اگر سرور استریم دوربین داشت، خودکار نمایش داده می‌شود
 (function tryCam(){
   const probe=new Image();
   probe.onload=()=>{
+    liveCam=true;
     $('#camImg').src=probe.src; $('#camImg').hidden=false;
     $('#sil').style.display='none';
     $('#cam').classList.add('live');
-    $('#camStatus').textContent='پیش‌نمایش زنده از دوربین (مایل ۲)';
-    $('#faceLabel').textContent='تشخیص چهره فعال می‌شود';
+    $('#facebox').hidden=true;          // تا اولین رویداد چهره پنهان
+    $('#enrollBtn').hidden=false;
+    $('#camTitle').textContent='دوربین · زنده';
+    $('#camStatus').textContent='پیش‌نمایش زنده از دوربین شبکه + تشخیص چهره';
+    toast('دوربین وصل شد — برای شناسایی، چهره‌ات را ثبت کن');
   };
   probe.onerror=()=>{ /* هنوز دوربینی وصل نیست — جای نگه‌دار می‌ماند */ };
   setTimeout(()=>{ probe.src='/cam.mjpeg?'+Date.now(); },600);
 })();
+
+$('#enrollBtn').addEventListener('click',()=>{
+  send({cmd:'enroll'});
+  toast('در حال ثبت چهره… روبه‌روی دوربین بایست');
+});
 
 $('#camBtn').addEventListener('click',async()=>{
   const v=$('#camVideo'), cam=$('#cam'), btn=$('#camBtn');
@@ -665,8 +689,9 @@ $('#camBtn').addEventListener('click',async()=>{
     v.srcObject=stream; v.hidden=false; $('#sil').style.display='none';
     cam.classList.add('live');
     btn.textContent='قطع پیش‌نمایش';
-    $('#faceLabel').textContent='تشخیص چهره: مایل ۲ (شبیه‌سازی)';
-    toast('تصویر زنده وصل شد — در مایل ۲ از دوربین شبکه می‌آید');
+    $('#faceLabel').textContent='تشخیص چهره با دوربین شبکه انجام می‌شود';
+    $('#facebox').hidden=false;
+    toast('تصویر مرورگر وصل شد — دوربین اصلی از RTSP می‌آید');
   }catch(err){
     toast('مرورگر اجازهٔ دوربین نداد — مشکلی نیست، فقط نمایشی است');
   }

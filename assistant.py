@@ -28,6 +28,8 @@ class Assistant:
         self.call_active = False
         self.abort = False
         self.muted = False
+        self.voice_fa = C.TTS_VOICE_FA          # از تنظیمات UI عوض می‌شود
+        self.stt_langs = list(C.STT_LANGS)      # ترتیب زبان‌های استت
         self._last_stt_ms = 0
         self._tmp = os.path.join(tempfile.gettempdir(), "hooshyar_tts")
         os.makedirs(self._tmp, exist_ok=True)
@@ -44,6 +46,12 @@ class Assistant:
             self.player.clear()
         elif cmd == "mute":
             self.muted = bool(val)
+        elif cmd == "voice":
+            if val:
+                self.voice_fa = val
+        elif cmd == "lang":
+            if val:
+                self.stt_langs = list(val)
 
     def _emit_state(self, s):
         self.state = s
@@ -66,6 +74,7 @@ class Assistant:
     def _call_init(self):
         self.call_active = True
         self.abort = False
+        self.brain.reset()                 # هر تماس، حافظهٔ تازه
         self.msgs = 0
         self.lat = []
         self.skills_used = set()
@@ -96,7 +105,7 @@ class Assistant:
         self._emit_state("thinking")
         t0 = time.time()
         try:
-            text, lang = stt_mod.recognize(pcm)
+            text, lang = stt_mod.recognize(pcm, langs=self.stt_langs)
         except ConnectionError as e:
             self.emit("toast", str(e))
             return ""
@@ -160,7 +169,7 @@ class Assistant:
                 wav = None
                 if not no_tts:
                     try:
-                        wav = text_to_wav(sent, self._tmp)
+                        wav = text_to_wav(sent, self._tmp, voice_fa=self.voice_fa)
                     except Exception as e:
                         print("[tts]", e)
                 if lat["tts"] is None:

@@ -17,18 +17,18 @@ import config as C
 _PAPLAY_WARNED = False
 
 
-def pick_voice(text: str) -> str:
-    """متن لاتین‌زبان → صدای انگلیسی، متن فارسی → صدای فارسی."""
+def pick_voice(text: str, voice_fa=None) -> str:
+    """متن لاتین‌زبان → صدای انگلیسی، متن فارسی → صدای فارسی انتخابی کاربر."""
     ascii_n = sum(1 for ch in text if ord(ch) < 128)
-    return C.TTS_VOICE_EN if ascii_n > len(text) * 0.5 else C.TTS_VOICE_FA
+    return C.TTS_VOICE_EN if ascii_n > len(text) * 0.5 else (voice_fa or C.TTS_VOICE_FA)
 
 
-def text_to_wav(text: str, tmp_dir: str):
+def text_to_wav(text: str, tmp_dir: str, voice_fa=None):
     """ساخت فایل wav از متن؛ اگر صدا ساختنی نبود None برمی‌گرداند."""
     name = os.path.join(tmp_dir, "t%d.wav" % time.time_ns())
     mp3 = name + ".mp3"
     try:
-        asyncio.run(edge_tts.Communicate(text, pick_voice(text)).save(mp3))
+        asyncio.run(edge_tts.Communicate(text, pick_voice(text, voice_fa)).save(mp3))
     except Exception as e:
         print("[tts] ساخت صدا ناموفق:", e)
         return None
